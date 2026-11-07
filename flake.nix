@@ -36,9 +36,14 @@
       url = "github:gusahlg/meander/459767a84641002f1be81ede102e6782efa71f48";
       flake = false;
     };
+
+    # Minecraft Bedrock (Windows GDK edition) with Microsoft account sign-in,
+    # for Louise's computer. It keeps its own nixpkgs: its package needs a
+    # newer steam-run than this system's pin.
+    bedrock-on-linux.url = "github:Wyze3306/BedrockOnLinux";
   };
 
-  outputs = { self, nixpkgs, home-manager, impermanence, concord, gharialSrc, meanderSrc, ... }:
+  outputs = { self, nixpkgs, home-manager, impermanence, concord, gharialSrc, meanderSrc, bedrock-on-linux, ... }:
   let
     system = "x86_64-linux";
     pkgs = import nixpkgs {
@@ -105,7 +110,7 @@
     };
     nixosConfigurations.louise = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
-      specialArgs = { inherit concord home-manager; };
+      specialArgs = { inherit concord home-manager bedrock-on-linux; };
       modules = [ ./hosts/louise/configuration.nix ];
     };
   };
