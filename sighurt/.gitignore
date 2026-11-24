@@ -1,0 +1,7 @@
+# What sig and editors write next to the configuration.
+.config.toml.lock
+*.broken-*
+*.save
+*.swp
+*~
+prefs.json

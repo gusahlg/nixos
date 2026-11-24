@@ -93,11 +93,12 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    # Build CUDA kernels only for these two cards: 3070 is 8.6, 4060 is 8.9.
-    nixpkgs.config.cudaCapabilities = [
-      "8.6"
-      "8.9"
-    ];
+    # Do NOT set nixpkgs.config.cudaCapabilities here. It changes the hash of
+    # every CUDA-compiled package (ollama-cuda, ...), so none of them match
+    # cache.nixos-cuda.org (built with the default capability list, which
+    # already includes 8.6 and 8.9) and each nixpkgs update recompiles them
+    # locally. Only llama.cpp, which needs a non-cached RPC build anyway,
+    # restricts its architectures; see packages/llama-cpp-cuda-rpc.nix.
 
     # CUDA packages are unfree and not on cache.nixos.org.
     nix.settings = {

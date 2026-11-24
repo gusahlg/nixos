@@ -11,6 +11,7 @@ in
     ./home/mangohud.nix
     ./home/hackatime.nix
     ./home/roblox.nix
+    ./home/sighurt.nix
   ];
 
   services.kanshi = {

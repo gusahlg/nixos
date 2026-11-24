@@ -2,7 +2,10 @@
 , llvm, llvmPackages, which, libxkbcommon, wayland, vulkan-loader, libGL, libx11, libxcb, libxcursor
 , libxrandr, libxi, libxext, libxfixes, libxrender, fontconfig, freetype, alsa-lib, udev
 , dbus, openssl, libv4l, ffmpeg_8, glib, harfbuzz, pipewire, libdrm, zlib, zstd, bzip2
-, libunwind, libsoup_3, libwpe, glib-networking, gst_all_1, bubblewrap, xdg-dbus-proxy, src }:
+, libunwind, libsoup_3, libwpe, glib-networking, gst_all_1, bubblewrap, xdg-dbus-proxy, src
+  # A Rust file with `pub fn experience() -> Experience` (sighurt_config::prelude), compiled in
+  # as the configuration; null keeps the default experience.
+, experience ? null }:
 
 let
   # Read the version from the pinned source so it can never drift.
@@ -75,7 +78,19 @@ rustPlatform.buildRustPackage {
 
   # Same workaround as nixpkgs' servo: the mozjs crates run `cargo metadata`,
   # which must see the vendored sources and the resolved lockfile.
-  postPatch = ''
+  postPatch = lib.optionalString (experience != null) ''
+    # The compiled-in configuration: this experience in place of the example crate's.
+    cp ${experience} extensions/sighurt-config-example/src/experience.rs
+    cat > extensions/sighurt-config-example/src/lib.rs <<'EOF'
+    //! The configuration compiled into this sig: the NixOS configuration's experience.rs.
+    #![forbid(unsafe_code)]
+    mod experience;
+    /// The experience `sig` runs.
+    pub fn configure() -> sighurt_config::Experience {
+        experience::experience()
+    }
+    EOF
+  '' + ''
     # cargoSetupPostUnpackHook writes it outside the source root, with a
     # vendor path relative to it; make that path absolute for the copy.
     mkdir -p $cargoDepsCopy/.cargo

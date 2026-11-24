@@ -89,11 +89,9 @@
     };
     pkgs = import nixpkgs {
       inherit system;
-      config = {
-        allowUnfree = true;
-        # RTX 3070 (sm_86) and RTX 4060 (sm_89).
-        cudaCapabilities = [ "8.6" "8.9" ];
-      };
+      # No custom cudaCapabilities: it would make every CUDA package miss
+      # cache.nixos-cuda.org. See modules/distributed-gpu.nix.
+      config.allowUnfree = true;
     };
   in
   {
