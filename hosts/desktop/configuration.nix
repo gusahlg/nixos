@@ -269,7 +269,6 @@ in
       cmake
       hyperfine
       wlsunset
-      qutebrowser
       krita
       wf-recorder
 

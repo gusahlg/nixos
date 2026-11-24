@@ -47,7 +47,6 @@ in
     pkgs.rio
     gharial
     sighurt
-    pkgs.qutebrowser
     pkgs.thunar
     pkgs.neovim
     pkgs.tofi

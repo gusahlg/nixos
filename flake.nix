@@ -47,9 +47,30 @@
     playit-nixos-module.url = "github:pedorich-n/playit-nixos-module";
   };
 
-  outputs = { self, nixpkgs, home-manager, impermanence, concord, gharialSrc, meanderSrc, sighurtSrc, playit-nixos-module, ... }:
+  outputs = { self, nixpkgs, home-manager, impermanence, gharialSrc, meanderSrc, sighurtSrc, playit-nixos-module, ... }@inputs:
   let
     system = "x86_64-linux";
+    # Upstream concord's btls-sys/boring-sys build script runs `git init`, but
+    # git is not in its nativeBuildInputs, so the sandboxed build fails.
+    concordUpstream = inputs.concord;
+    concord = concordUpstream // {
+      packages = concordUpstream.packages // {
+        ${system} = concordUpstream.packages.${system} // {
+          default = concordUpstream.packages.${system}.default.override (args:
+            let
+              craneLib = args.craneLib;
+              addGit = a: a // {
+                nativeBuildInputs = (a.nativeBuildInputs or [ ]) ++ [ pkgs.git ];
+              };
+            in {
+              craneLib = craneLib // {
+                buildDepsOnly = a: craneLib.buildDepsOnly (addGit a);
+                buildPackage = a: craneLib.buildPackage (addGit a);
+              };
+            });
+        };
+      };
+    };
     pkgs = import nixpkgs {
       inherit system;
       config = {
