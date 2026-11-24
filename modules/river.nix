@@ -1,8 +1,27 @@
 # /etc/nixos/modules/river.nix
-{ pkgs, lib, gharialSrc, meanderSrc, sighurtSrc, ... }:
+{ pkgs, lib, gharialSrc, meanderSrc, ... }:
 
 let
   font = "${pkgs.nerd-fonts.hack}/share/fonts/truetype/NerdFonts/Hack/HackNerdFont-Regular.ttf";
+
+  # River 0.4.5 in the Asahi-pinned nixpkgs predates the upstream AArch64
+  # build fix by five days. Apply the exact patch later merged as nixpkgs
+  # commit 2b15e520fd4d7188740bc765be60eceb7b8d2160.
+  river =
+    if pkgs.stdenv.hostPlatform.system == "aarch64-linux" then
+      pkgs.river.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [
+          (pkgs.fetchpatch {
+            url = "https://codeberg.org/river/river/commit/8a1afd94ca477045f39bf91ac9ec31da9e9f932a.diff";
+            hash = "sha256-oBbM1meVAFb6j+qIFeG8Ol+FVFllrvFSKtvcY2q3ESs=";
+          })
+        ];
+        meta = (old.meta or { }) // {
+          badPlatforms = [ ];
+        };
+      })
+    else
+      pkgs.river;
 
   # These are built from the local script definitions and added to PATH so
   # the Rust River init can refer to stable command names instead of stale
@@ -16,10 +35,6 @@ let
 
   gharial = pkgs.callPackage ../packages/gharial.nix {
     src = gharialSrc;
-  };
-
-  sighurt = pkgs.callPackage ../packages/sighurt.nix {
-    src = sighurtSrc;
   };
 
   gharialInit = pkgs.callPackage ../packages/gharial-init.nix {
@@ -43,10 +58,9 @@ let
 in
 {
   environment.systemPackages = [
-    pkgs.river
+    river
     pkgs.rio
     gharial
-    sighurt
     pkgs.thunar
     pkgs.neovim
     pkgs.tofi
@@ -81,5 +95,34 @@ in
       #!${pkgs.runtimeShell}
       exec ${riverInit}/bin/river-init "$@"
     '';
+  };
+
+  services.greetd = {
+    enable = true;
+    settings.default_session = {
+      command = "${pkgs.tuigreet}/bin/tuigreet --cmd '${river}/bin/river -c /etc/river/init' --remember";
+      user = "greeter";
+    };
+  };
+
+  xdg.portal = {
+    enable = true;
+    wlr = {
+      enable = true;
+      settings.screencast = {
+        chooser_type = "simple";
+        chooser_cmd = "${pkgs.slurp}/bin/slurp -f %o -ro";
+        max_fps = 60;
+      };
+    };
+    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+    config = {
+      common.default = [ "gtk" ];
+      river = {
+        default = [ "gtk" ];
+        "org.freedesktop.impl.portal.ScreenCast" = [ "wlr" ];
+        "org.freedesktop.impl.portal.Screenshot" = [ "wlr" ];
+      };
+    };
   };
 }

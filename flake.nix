@@ -11,10 +11,26 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
+    # Keep the Apple Silicon host on the nixpkgs revision tested by the
+    # corresponding nixos-apple-silicon release. This avoids changing the
+    # package set used by the existing x86_64 hosts.
+    nixpkgs-asahi.url =
+      "github:NixOS/nixpkgs/e2587caef70cea85dd97d7daab492899902dbf5d";
+
+    apple-silicon = {
+      url = "github:nix-community/nixos-apple-silicon/release-2026-07-30";
+      inputs.nixpkgs.follows = "nixpkgs-asahi";
+    };
+
     home-manager = {
       # Track unstable alongside nixpkgs, including fish completion support.
       url = "github:nix-community/home-manager/master";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    home-manager-asahi = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs-asahi";
     };
 
     impermanence = {
@@ -47,7 +63,7 @@
     playit-nixos-module.url = "github:pedorich-n/playit-nixos-module";
   };
 
-  outputs = { self, nixpkgs, home-manager, impermanence, gharialSrc, meanderSrc, sighurtSrc, playit-nixos-module, ... }@inputs:
+  outputs = { self, nixpkgs, nixpkgs-asahi, apple-silicon, home-manager, home-manager-asahi, impermanence, gharialSrc, meanderSrc, sighurtSrc, playit-nixos-module, ... }@inputs:
   let
     system = "x86_64-linux";
     # Upstream concord's btls-sys/boring-sys build script runs `git init`, but
@@ -141,6 +157,25 @@
       system = "x86_64-linux";
       specialArgs = { inherit concord home-manager; };
       modules = [ ./hosts/louise/configuration.nix ];
+    };
+
+    nixosConfigurations.macbook = nixpkgs-asahi.lib.nixosSystem {
+      system = "aarch64-linux";
+
+      specialArgs = { inherit concord gharialSrc meanderSrc; };
+
+      modules = [
+        apple-silicon.nixosModules.apple-silicon-support
+        ./hosts/macbook/configuration.nix
+
+        home-manager-asahi.nixosModules.home-manager
+        {
+          home-manager.useGlobalPkgs = true;
+          home-manager.useUserPackages = true;
+          home-manager.backupFileExtension = "backup";
+          home-manager.users.gusahlg = import ./home-macbook.nix;
+        }
+      ];
     };
   };
 }

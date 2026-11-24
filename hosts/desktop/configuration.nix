@@ -20,7 +20,9 @@ in
     ./hardware-configuration.nix
     ./impermanence.nix
     ./storage.nix
+    ../../modules/development.nix
     ../../modules/river.nix
+    ../../modules/sighurt.nix
     ../../modules/roblox.nix
     # Since I have VIA on my keyboard this is not needed
     # ../../keyboard.nix
@@ -126,45 +128,7 @@ in
     wireplumber.enable = true;
   };
 
-  services.greetd = {
-    enable = true;
-    settings.default_session = {
-      command = "${pkgs.tuigreet}/bin/tuigreet --cmd '${pkgs.river}/bin/river -c /etc/river/init' --remember";
-      user = "greeter";
-    };
-  };
-
   environment.localBinInPath = true;
-  xdg.portal = {
-    enable = true;
-
-    wlr = {
-      enable = true;
-      settings = {
-        screencast = {
-          chooser_type = "simple";
-          chooser_cmd = "${pkgs.slurp}/bin/slurp -f %o -ro";
-          max_fps = 60;
-        };
-      };
-    };
-
-    extraPortals = with pkgs; [
-      xdg-desktop-portal-gtk
-    ];
-
-    config = {
-      common = {
-        default = [ "gtk" ];
-      };
-
-      river = {
-        default = [ "gtk" ];
-        "org.freedesktop.impl.portal.ScreenCast" = [ "wlr" ];
-        "org.freedesktop.impl.portal.Screenshot" = [ "wlr" ];
-      };
-    };
-  };
 
   users.mutableUsers = false;
 
