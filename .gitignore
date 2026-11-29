@@ -1,0 +1,8 @@
+# Extracted by the Asahi installer and specific to this Mac. The files are not
+# redistributable; the NixOS module reads the local copy from this directory.
+/firmware/
+
+# npm by accident (fisher is fish's plugin manager, not this package)
+node_modules/
+package.json
+package-lock.json

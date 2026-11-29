@@ -19,7 +19,10 @@ in
   imports = [
     ./hardware-configuration.nix
     ./impermanence.nix
+    ./storage.nix
+    ../../modules/development.nix
     ../../modules/river.nix
+    ../../modules/sighurt.nix
     ../../modules/roblox.nix
     # Since I have VIA on my keyboard this is not needed
     # ../../keyboard.nix
@@ -40,6 +43,28 @@ in
     "nix-command"
     "flakes"
   ];
+
+  # Keep ten system generations and collect unreferenced store paths daily
+  # and whenever the system profile changes.
+  nix.settings.auto-optimise-store = true;
+  # Build headroom and disk health monitoring are configured in storage.nix.
+  nix.gc = {
+    automatic = true;
+    dates = "daily";
+    options = "";
+  };
+  systemd.services.nix-gc.preStart = lib.mkBefore ''
+    ${config.nix.package}/bin/nix-env \
+      --profile /nix/var/nix/profiles/system --delete-generations +10
+  '';
+  systemd.paths.nix-gc = {
+    description = "Collect old system generations when profiles change";
+    wantedBy = [ "multi-user.target" ];
+    pathConfig = {
+      PathChanged = "/nix/var/nix/profiles";
+      Unit = "nix-gc.service";
+    };
+  };
 
   nixpkgs.config.allowUnfree = true;
 
@@ -62,6 +87,7 @@ in
   };
 
   boot.loader.systemd-boot.enable = true;
+  boot.loader.systemd-boot.configurationLimit = 10;
   boot.loader.efi.canTouchEfiVariables = true;
 
   hardware.enableRedistributableFirmware = true;
@@ -102,45 +128,7 @@ in
     wireplumber.enable = true;
   };
 
-  services.greetd = {
-    enable = true;
-    settings.default_session = {
-      command = "${pkgs.tuigreet}/bin/tuigreet --cmd '${pkgs.river}/bin/river -c /etc/river/init' --remember";
-      user = "greeter";
-    };
-  };
-
   environment.localBinInPath = true;
-  xdg.portal = {
-    enable = true;
-
-    wlr = {
-      enable = true;
-      settings = {
-        screencast = {
-          chooser_type = "simple";
-          chooser_cmd = "${pkgs.slurp}/bin/slurp -f %o -ro";
-          max_fps = 60;
-        };
-      };
-    };
-
-    extraPortals = with pkgs; [
-      xdg-desktop-portal-gtk
-    ];
-
-    config = {
-      common = {
-        default = [ "gtk" ];
-      };
-
-      river = {
-        default = [ "gtk" ];
-        "org.freedesktop.impl.portal.ScreenCast" = [ "wlr" ];
-        "org.freedesktop.impl.portal.Screenshot" = [ "wlr" ];
-      };
-    };
-  };
 
   users.mutableUsers = false;
 
@@ -187,9 +175,12 @@ in
       # Cool browser.
       # surf
       claude-code
+      opencode
+      chawan
       heroic
+      herdr      
       xwayland
-      concord.packages.${pkgs.system}.default
+      concord.packages.${pkgs.stdenv.hostPlatform.system}.default
       rustfmt
       librewolf
       clippy
@@ -242,7 +233,6 @@ in
       cmake
       hyperfine
       wlsunset
-      qutebrowser
       krita
       wf-recorder
 
@@ -263,7 +253,7 @@ in
 
     ])
     ++ [
-      config.boot.kernelPackages.perf
+      pkgs.perf
     ];
 
   system.stateVersion = "25.11";

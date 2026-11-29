@@ -1,0 +1,127 @@
+# gusahlg's sig configuration. This directory is ~/.config/sighurt (home/sighurt.nix links it
+# here, outside the store), so edit this file in place, or with sig://config: sig reloads it at
+# once, no rebuild. The modes TABS, ZOOM, ENGINE and PASSTHROUGH, vim's g-keys and the tabs on
+# the left are the Rust experience, experience.rs, compiled into sig (a rebuild). Every
+# setting, with its default, is at sig://help/config (and `sig --default-config`).
+version = 1
+home = "sig://home"
+search = "https://duckduckgo.com/html/?q={}"
+zoom = 1.0
+
+# ── Quickmarks and searches ──────────────────────────────────────────────────────────────
+# Type the word in the address line (o, or : for commands): "gh" alone opens GitHub,
+# "w rust traits" searches Wikipedia.
+[keywords]
+ch = "https://chatgpt.com/"
+gh = "https://github.com/"
+cv = "https://drive.google.com/drive/folders/1NfvYa8_06N36z_7KUcEUeV_mcolQ604p?usp=sharing"
+st = "https://stoat.chat/app"
+sd = "https://stardance.hackclub.com/home"
+w = "https://en.wikipedia.org/w/index.php?search={}"
+yt = "https://www.youtube.com/results?search_query={}"
+ghs = "https://github.com/search?q={}&type=repositories"
+nix = "https://search.nixos.org/packages?query={}"
+rs = "https://docs.rs/releases/search?query={}"
+cr = "https://crates.io/search?q={}"
+
+# ── Commands of your own (run them as :name) ─────────────────────────────────────────────
+[commands]
+help = "tab.new sig://help"
+term = "tab.new sig://terminal"
+config = "tab.new sig://config"
+reading = ["page.zoom-reset", "page.zoom-in", "page.zoom-in"]
+servo = "page.open-in servo"
+wpe = "page.open-in wpe"
+
+# ── Keys (over the experience's) ─────────────────────────────────────────────────────────
+[keys]
+# From anywhere, in every mode.
+"alt-h" = "page.open https://chatgpt.com/"
+"alt-g" = "page.open https://github.com/"
+"alt-c" = "page.open https://drive.google.com/drive/folders/1NfvYa8_06N36z_7KUcEUeV_mcolQ604p?usp=sharing"
+
+[keys.mode.normal]
+# Quickmarks, qutebrowser style: b <mark> opens here, B <mark> in a new tab.
+"b c" = "page.open https://chatgpt.com/"
+"b g" = "page.open https://github.com/"
+"b v" = "page.open https://drive.google.com/drive/folders/1NfvYa8_06N36z_7KUcEUeV_mcolQ604p?usp=sharing"
+"b s" = "page.open https://stoat.chat/app"
+"b d" = "page.open https://stardance.hackclub.com/home"
+"B c" = "tab.new https://chatgpt.com/"
+"B g" = "tab.new https://github.com/"
+"B v" = "tab.new https://drive.google.com/drive/folders/1NfvYa8_06N36z_7KUcEUeV_mcolQ604p?usp=sharing"
+"B s" = "tab.new https://stoat.chat/app"
+"B d" = "tab.new https://stardance.hackclub.com/home"
+# sig's own pages.
+"b t" = "term"
+"b ," = "config"
+
+# ── Pages ────────────────────────────────────────────────────────────────────────────────
+[pages.terminal]
+enabled = true
+
+[pages.config]
+enabled = true
+editor = "nvim"
+
+# ── Look ─────────────────────────────────────────────────────────────────────────────────
+# Where things go is the experience's (tabs on the left); [ui.layout] here would override it.
+[ui]
+font-size = 16
+
+[ui.colors]
+bg = "#0b0a10"
+surface = "#16141f"
+hover = "#272336"
+tab = "#7c3aed"
+border = "#272336"
+focus = "#a78bfa"
+text = "#f4f4f5"
+text_muted = "#a1a1aa"
+text_dim = "#6b6780"
+selection = "#7c3aed66"
+
+# ── Engines ──────────────────────────────────────────────────────────────────────────────
+[engines]
+default = "servo"
+
+[engines.servo]
+# Each wheel notch played out over ~120 ms. Needs a restart.
+smooth-scroll = true
+
+[routing.servo]
+schemes = ["data", "about"]
+
+# Sites that work better in WPE WebKit (hosts only: no scheme or path). E w moves one page.
+# [routing.wpe]
+# hosts = ["chatgpt.com", "drive.google.com"]
+
+[routing.wasm]
+extensions = ["wasm"]
+
+# ── Input ────────────────────────────────────────────────────────────────────────────────
+[input]
+keymap = "example"    # the experience compiled into sig; "bindings" would ignore it
+scroll-speed = 1.0
+
+[input.buttons]
+back = "page.back"
+forward = "page.forward"
+
+# ── Terminal ─────────────────────────────────────────────────────────────────────────────
+[tui]
+mode = "auto"
+graphics = "auto"
+fps = 30
+input-fps = 60
+mouse = true
+
+# ── Files and state ──────────────────────────────────────────────────────────────────────
+[downloads]
+directory = "~/Downloads"
+
+[session]
+restore = true
+
+[history]
+remember = true
