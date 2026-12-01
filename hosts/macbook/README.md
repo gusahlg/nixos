@@ -15,7 +15,7 @@ Apply the configuration with:
 sudo nixos-rebuild switch --flake path:/etc/nixos#macbook
 ```
 
-The Mac uses the same River 0.4, Gharial, typed Rust init, Meander bar,
+The Mac uses River, Gharial, the typed Rust init, the Meander bar,
 bindings, launcher and shared development/Home Manager configuration as the
 desktop. It leaves out NVIDIA/CUDA, distributed GPU services, gaming packages,
 desktop monitor rules, Roblox and Hackatime.

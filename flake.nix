@@ -11,16 +11,9 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-    # Keep the Apple Silicon host on the nixpkgs revision tested by the
-    # corresponding nixos-apple-silicon release. This avoids changing the
-    # package set used by the existing x86_64 hosts.
-    nixpkgs-asahi.url =
-      "github:NixOS/nixpkgs/e2587caef70cea85dd97d7daab492899902dbf5d";
-
-    apple-silicon = {
-      url = "github:nix-community/nixos-apple-silicon/release-2026-07-30";
-      inputs.nixpkgs.follows = "nixpkgs-asahi";
-    };
+    # Use the Nixpkgs revision pinned by the Apple Silicon module.
+    apple-silicon.url = "github:nix-community/nixos-apple-silicon/be2dce4c7c1b027832567e1d18a31702d2a20979";
+    nixpkgs-asahi.follows = "apple-silicon/nixpkgs";
 
     home-manager = {
       # Track unstable alongside nixpkgs, including fish completion support.
@@ -29,7 +22,7 @@
     };
 
     home-manager-asahi = {
-      url = "github:nix-community/home-manager";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs-asahi";
     };
 
@@ -73,13 +66,13 @@
     # git is not in its nativeBuildInputs, so the sandboxed build fails.
     concordUpstream = inputs.concord;
     concord = concordUpstream // {
-      packages = concordUpstream.packages // {
-        ${system} = concordUpstream.packages.${system} // {
-          default = concordUpstream.packages.${system}.default.override (args:
+      packages = concordUpstream.packages // builtins.mapAttrs (platform: git:
+        concordUpstream.packages.${platform} // {
+          default = concordUpstream.packages.${platform}.default.override (args:
             let
               craneLib = args.craneLib;
               addGit = a: a // {
-                nativeBuildInputs = (a.nativeBuildInputs or [ ]) ++ [ pkgs.git ];
+                nativeBuildInputs = (a.nativeBuildInputs or [ ]) ++ [ git ];
               };
             in {
               craneLib = craneLib // {
@@ -87,7 +80,10 @@
                 buildPackage = a: craneLib.buildPackage (addGit a);
               };
             });
-        };
+        }
+      ) {
+        ${system} = pkgs.git;
+        aarch64-linux = nixpkgs-asahi.legacyPackages.aarch64-linux.git;
       };
     };
     pkgs = import nixpkgs {
