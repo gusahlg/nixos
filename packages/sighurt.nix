@@ -1,7 +1,7 @@
 { pkgs, lib, clangStdenv, rustPlatform, makeWrapper, pkg-config, cmake, gnumake, python3, perl, yasm, nasm, m4
 , llvm, llvmPackages, which, libxkbcommon, wayland, vulkan-loader, libGL, libx11, libxcb, libxcursor
 , libxrandr, libxi, libxext, libxfixes, libxrender, fontconfig, freetype, alsa-lib, udev
-, dbus, openssl, libv4l, ffmpeg_8, glib, harfbuzz, pipewire, libdrm, zlib, zstd, bzip2
+, dbus, openssl, aws-lc, sqlite, libv4l, ffmpeg_8, glib, harfbuzz, pipewire, libdrm, zlib, zstd, bzip2
 , libunwind, libsoup_3, libwpe, glib-networking, gst_all_1, bubblewrap, xdg-dbus-proxy, src
   # A Rust file with `pub fn experience() -> Experience` (sighurt_config::prelude), compiled in
   # as the configuration; null keeps the default experience.
@@ -114,7 +114,7 @@ rustPlatform.buildRustPackage {
   ];
 
   buildInputs = runtimeLibs ++ [
-    ffmpeg_8 glib harfbuzz pipewire libdrm zlib zstd bzip2 libunwind wpewebkit
+    aws-lc sqlite ffmpeg_8 glib harfbuzz pipewire libdrm zlib zstd bzip2 libunwind wpewebkit
   ];
 
   # Nix's fortify hardening breaks jemalloc's -O0 configure step inside Servo's build.

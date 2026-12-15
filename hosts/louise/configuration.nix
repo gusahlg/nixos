@@ -10,6 +10,7 @@ in
   imports = [
     home-manager.nixosModules.home-manager
     ../../modules/roblox.nix
+    ../../modules/hc-tui.nix
     ../../modules/wakeonlan.nix
     ../../modules/distributed-gpu.nix
   ]

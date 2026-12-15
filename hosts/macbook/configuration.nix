@@ -11,6 +11,7 @@
     ../../modules/development.nix
     ../../modules/river.nix
     ../../modules/scripts.nix
+    ../../modules/hc-tui.nix
   ];
 
   nix.settings = {

@@ -27,6 +27,7 @@ in
     # Since I have VIA on my keyboard this is not needed
     # ../../keyboard.nix
     ../../modules/scripts.nix
+    ../../modules/hc-tui.nix
     ../../modules/wakeonlan.nix
     ../../modules/distributed-gpu.nix
   ];
@@ -174,6 +175,8 @@ in
 
       # Cool browser.
       # surf
+      antigravity-cli
+      antigravity-hub
       claude-code
       opencode
       chawan

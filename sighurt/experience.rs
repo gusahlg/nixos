@@ -15,6 +15,8 @@
 //! tabs left / right of this one (`c o`, the others, is the default's); `y t` copies the title,
 //! `y m` a Markdown link `[title](address)` (`y y` and `y f` are the default's); `ctrl-n` /
 //! `ctrl-p` next and previous tab (also from the address line).
+//! `ctrl-s` saves the page shown into the downloads folder (`page.save`); `ctrl-shift-v` pastes
+//! into the page in the window (`page.paste`: the default's `ctrl-v` is PASSTHROUGH here).
 //!
 //! **TABS** (`T`): tab management with one hand. `h`/`k` previous, `l`/`j` next, `H`/`L` move
 //! the tab, `1`–`9` select, `$` last, `x`/`d` close, `u` reopen, `D` duplicate, `o` close the
@@ -99,6 +101,13 @@ pub fn experience() -> Experience {
         .bind("z", "input.mode zoom")
         .bind("E", "input.mode engine")
         .bind("ctrl-v", "input.mode passthrough");
+
+    // Saving the page shown into the downloads folder. The default experience binds this key
+    // too; it is written out here because I rely on it.
+    keys.normal().bind("ctrl-s", "page.save");
+    // Pasting the clipboard into the page in the window. The default's key for it is ctrl-v,
+    // which is PASSTHROUGH's here.
+    keys.normal().in_window().bind("ctrl-shift-v", "page.paste");
 
     // ── TABS ──────────────────────────────────────────────────────────────────────────
     let mut tabs = keys.mode("tabs");

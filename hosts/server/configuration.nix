@@ -4,6 +4,7 @@
   imports = [
     # Generate this on the target machine with: nixos-generate-config --show-hardware-config
     ./hardware-configuration.nix
+    ../../modules/hc-tui.nix
     ../../modules/wakeonlan.nix
   ];
 
