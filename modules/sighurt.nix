@@ -13,4 +13,9 @@ let
 in
 {
   environment.systemPackages = [ sighurt ];
+
+  # Keep wpewebkit's dev output (headers and pkg-config files) rooted in the
+  # system closure so nix-gc does not delete it between sighurt updates and
+  # force a multi-hour WPE WebKit rebuild from source.
+  system.extraDependencies = [ sighurt.wpewebkit.dev ];
 }

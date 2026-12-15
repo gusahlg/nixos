@@ -18,7 +18,16 @@
 
   # Keep the Nix store from growing without bound on an always-on box:
   # deduplicate automatically and garbage-collect old generations weekly.
-  nix.settings.auto-optimise-store = true;
+  nix.settings = {
+    auto-optimise-store = true;
+    # CUDA packages (ollama-cuda, cudatoolkit, libcublas) are unfree and not
+    # on cache.nixos.org; fetch them from cache.nixos-cuda.org instead of
+    # building them from source.
+    substituters = [ "https://cache.nixos-cuda.org" ];
+    trusted-public-keys = [
+      "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
+    ];
+  };
   nix.gc = {
     automatic = true;
     dates = "weekly";
