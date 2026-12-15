@@ -11,6 +11,8 @@ in
     home-manager.nixosModules.home-manager
     ../../modules/roblox.nix
     ../../modules/hc-tui.nix
+    ../../modules/star-stable.nix
+    ../../modules/minecraft.nix
     ../../modules/wakeonlan.nix
     ../../modules/distributed-gpu.nix
   ]
@@ -147,6 +149,7 @@ in
   environment.systemPackages = with pkgs; [
     firefox
     heroic
+    freecad
     lutris
     wineWow64Packages.staging
     winetricks

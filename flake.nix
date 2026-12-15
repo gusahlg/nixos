@@ -11,16 +11,9 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-    # Keep the Apple Silicon host on the nixpkgs revision tested by the
-    # corresponding nixos-apple-silicon release. This avoids changing the
-    # package set used by the existing x86_64 hosts.
-    nixpkgs-asahi.url =
-      "github:NixOS/nixpkgs/e2587caef70cea85dd97d7daab492899902dbf5d";
-
-    apple-silicon = {
-      url = "github:nix-community/nixos-apple-silicon/release-2026-07-30";
-      inputs.nixpkgs.follows = "nixpkgs-asahi";
-    };
+    # Use the Nixpkgs revision pinned by the Apple Silicon module.
+    apple-silicon.url = "github:nix-community/nixos-apple-silicon/be2dce4c7c1b027832567e1d18a31702d2a20979";
+    nixpkgs-asahi.follows = "apple-silicon/nixpkgs";
 
     home-manager = {
       # Track unstable alongside nixpkgs, including fish completion support.
@@ -29,7 +22,7 @@
     };
 
     home-manager-asahi = {
-      url = "github:nix-community/home-manager";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs-asahi";
     };
 
@@ -60,23 +53,26 @@
       flake = false;
     };
 
+    # Minecraft Bedrock keeps the newer nixpkgs required by its steam-run.
+    bedrock-on-linux.url = "github:Wyze3306/BedrockOnLinux";
+
     playit-nixos-module.url = "github:pedorich-n/playit-nixos-module";
   };
 
-  outputs = { self, nixpkgs, nixpkgs-asahi, apple-silicon, home-manager, home-manager-asahi, impermanence, gharialSrc, meanderSrc, sighurtSrc, playit-nixos-module, ... }@inputs:
+  outputs = { self, nixpkgs, nixpkgs-asahi, apple-silicon, home-manager, home-manager-asahi, impermanence, gharialSrc, meanderSrc, sighurtSrc, playit-nixos-module, bedrock-on-linux, ... }@inputs:
   let
     system = "x86_64-linux";
     # Upstream concord's btls-sys/boring-sys build script runs `git init`, but
     # git is not in its nativeBuildInputs, so the sandboxed build fails.
     concordUpstream = inputs.concord;
     concord = concordUpstream // {
-      packages = concordUpstream.packages // {
-        ${system} = concordUpstream.packages.${system} // {
-          default = concordUpstream.packages.${system}.default.override (args:
+      packages = concordUpstream.packages // builtins.mapAttrs (platform: git:
+        concordUpstream.packages.${platform} // {
+          default = concordUpstream.packages.${platform}.default.override (args:
             let
               craneLib = args.craneLib;
               addGit = a: a // {
-                nativeBuildInputs = (a.nativeBuildInputs or [ ]) ++ [ pkgs.git ];
+                nativeBuildInputs = (a.nativeBuildInputs or [ ]) ++ [ git ];
               };
             in {
               craneLib = craneLib // {
@@ -84,7 +80,10 @@
                 buildPackage = a: craneLib.buildPackage (addGit a);
               };
             });
-        };
+        }
+      ) {
+        ${system} = pkgs.git;
+        aarch64-linux = nixpkgs-asahi.legacyPackages.aarch64-linux.git;
       };
     };
     pkgs = import nixpkgs {
@@ -153,7 +152,7 @@
     };
     nixosConfigurations.louise = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
-      specialArgs = { inherit concord home-manager; };
+      specialArgs = { inherit concord home-manager bedrock-on-linux; };
       modules = [ ./hosts/louise/configuration.nix ];
     };
 
